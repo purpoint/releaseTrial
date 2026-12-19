@@ -1,4 +1,5 @@
 import DeploymentForm from './DeploymentForm.jsx';
+import IncidentList from './IncidentList.jsx';
 
 function App() {
   return (
@@ -13,7 +14,7 @@ function App() {
 
       <section>
         <h2>Incidents</h2>
-        <p>No incidents reported yet.</p>
+        <IncidentList />
       </section>
     </main>
   );

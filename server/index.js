@@ -77,6 +77,15 @@ app.post('/api/incidents', async (request, response) => {
   response.status(201).json({ ...incident, _id: result.insertedId });
 });
 
+app.get('/api/incidents', async (_request, response) => {
+  const incidents = await db.collection('incidents')
+    .find({})
+    .sort({ startedAt: -1, _id: -1 })
+    .toArray();
+
+  response.json(incidents);
+});
+
 app.get('/api/incidents/:id', async (request, response) => {
   const { id } = request.params;
 
