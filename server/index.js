@@ -1,5 +1,5 @@
 const express = require('express');
-const { MongoClient } = require('mongodb');
+const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
 app.use(express.json());
@@ -75,6 +75,44 @@ app.post('/api/incidents', async (request, response) => {
 
   const result = await db.collection('incidents').insertOne(incident);
   response.status(201).json({ ...incident, _id: result.insertedId });
+});
+
+app.get('/api/incidents/:id', async (request, response) => {
+  const { id } = request.params;
+
+  if (!ObjectId.isValid(id)) {
+    return response.status(400).json({ error: 'Invalid incident ID.' });
+  }
+
+  const incident = await db.collection('incidents').findOne({
+    _id: new ObjectId(id),
+  });
+
+  if (!incident) {
+    return response.status(404).json({ error: 'Incident not found.' });
+  }
+
+  const incidentTime = incident.startedAt.getTime();
+  const windowStart = new Date(incidentTime - 60 * 60 * 1000);
+
+  const deployments = await db.collection('deployments')
+    .find({
+      service: incident.service,
+      environment: incident.environment,
+      deployedAt: {
+        $gte: windowStart,
+        $lt: incident.startedAt,
+      },
+    })
+    .sort({ deployedAt: -1, _id: -1 })
+    .toArray();
+
+  const candidates = deployments.map((deployment) => ({
+    ...deployment,
+    minutesBefore: (incidentTime - deployment.deployedAt.getTime()) / 60_000,
+  }));
+
+  response.json({ incident, candidates });
 });
 
 async function start() {
