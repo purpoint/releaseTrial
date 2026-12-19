@@ -1,3 +1,5 @@
+import DeploymentForm from './DeploymentForm.jsx';
+
 function App() {
   return (
     <main>
@@ -6,7 +8,7 @@ function App() {
 
       <section>
         <h2>Deployments</h2>
-        <p>No deployments recorded yet.</p>
+        <DeploymentForm />
       </section>
 
       <section>

@@ -31,3 +31,22 @@ section p {
   margin: 0;
   color: #51675e;
 }
+
+.deployment-form {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  margin-top: 16px;
+}
+
+.deployment-form input,
+.deployment-form select,
+.deployment-form button {
+  font: inherit;
+  padding: 8px;
+}
+
+.deployment-form button {
+  margin-top: 8px;
+  justify-self: start;
+}
