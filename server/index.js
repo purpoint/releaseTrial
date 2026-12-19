@@ -3,6 +3,8 @@ const { MongoClient } = require('mongodb');
 
 const app = express();
 app.use(express.json());
+const services = ['checkout-api', 'payments-api', 'catalog-api'];
+const environments = ['production', 'staging'];
 
 app.get('/api/health', (_request, response) => {
   response.json({ ok: true });
@@ -15,8 +17,6 @@ const db = client.db('releasetrail');
 
 app.post('/api/deployments', async (request, response) => {
   const { service, environment, version, deployedAt } = request.body ?? {};
-  const services = ['checkout-api', 'payments-api', 'catalog-api'];
-  const environments = ['production', 'staging'];
   const deploymentTime = new Date(deployedAt);
 
   if (!services.includes(service) || !environments.includes(environment)) {
@@ -46,6 +46,36 @@ app.post('/api/deployments', async (request, response) => {
   response.status(201).json({ ...deployment, _id: result.insertedId });
 });
 
+app.post('/api/incidents', async (request, response) => {
+  const { title, service, environment, startedAt } = request.body ?? {};
+  const startTime = new Date(startedAt);
+
+  if (typeof title !== 'string' || !title.trim()) {
+    return response.status(400).json({ error: 'Incident title is required.' });
+  }
+
+  if (!services.includes(service) || !environments.includes(environment)) {
+    return response.status(400).json({ error: 'Choose a valid service and environment.' });
+  }
+
+  if (
+    typeof startedAt !== 'string' ||
+    Number.isNaN(startTime.getTime()) ||
+    startTime.toISOString() !== startedAt
+  ) {
+    return response.status(400).json({ error: 'Use a UTC timestamp such as 2026-12-19T14:10:00.000Z.' });
+  }
+
+  const incident = {
+    title: title.trim(),
+    service,
+    environment,
+    startedAt: startTime,
+  };
+
+  const result = await db.collection('incidents').insertOne(incident);
+  response.status(201).json({ ...incident, _id: result.insertedId });
+});
 
 async function start() {
   try {
