@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 
 async function getJson(path, signal) {
   const response = await fetch(path, { signal });
+
   if (!response.ok) {
     throw new Error(`Could not load data (HTTP ${response.status}).`);
   }
+
   return response.json();
 }
 
-export default function IncidentList() {
+export default function IncidentList({ revision }) {
   const [incidents, setIncidents] = useState(null);
   const [investigation, setInvestigation] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -20,11 +22,13 @@ export default function IncidentList() {
     getJson('/api/incidents', controller.signal)
       .then(setIncidents)
       .catch((failure) => {
-        if (failure.name !== 'AbortError') setError(failure.message);
+        if (failure.name !== 'AbortError') {
+          setError(failure.message);
+        }
       });
 
     return () => controller.abort();
-  }, []);
+  }, [revision]);
 
   async function openIncident(id) {
     setLoading(true);
@@ -32,7 +36,8 @@ export default function IncidentList() {
     setInvestigation(null);
 
     try {
-      setInvestigation(await getJson(`/api/incidents/${id}`));
+      const result = await getJson(`/api/incidents/${id}`);
+      setInvestigation(result);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -64,6 +69,7 @@ export default function IncidentList() {
       {investigation && (
         <div>
           <h3>Candidate deployments for {investigation.incident.title}</h3>
+
           {investigation.candidates.length === 0 ? (
             <p>No matching deployments in the hour before this incident.</p>
           ) : (

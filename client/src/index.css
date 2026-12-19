@@ -32,21 +32,21 @@ section p {
   color: #51675e;
 }
 
-.deployment-form {
+.record-form {
   display: grid;
   gap: 8px;
   max-width: 360px;
   margin-top: 16px;
 }
 
-.deployment-form input,
-.deployment-form select,
-.deployment-form button {
+.record-form input,
+.record-form select,
+.record-form button {
   font: inherit;
   padding: 8px;
 }
 
-.deployment-form button {
+.record-form button {
   margin-top: 8px;
   justify-self: start;
 }
